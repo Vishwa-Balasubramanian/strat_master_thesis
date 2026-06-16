@@ -1,0 +1,77 @@
+[project]
+name = "strat"
+version = "0.1.0"
+description = "stratification"
+authors = [
+    {name = "vishwa", email = "vishwa.balasubramanian@fau.de"},
+]
+requires-python = ">=3.10,<4.0"
+dependencies = [
+    "numpy==2.2.6",
+    "pandas==2.3.3",
+    "scikit-learn==1.7.2",
+    "scipy==1.15.3",
+    "torch==2.12.0",
+    "matplotlib==3.10.9",
+    "umap-learn==0.5.12",
+    "pycatch22==0.4.5",
+    "finch-clust==0.2.3",
+    "PyYAML==6.0.3",
+    "tqdm==4.68.2",
+    "tabulate==0.10.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.2.0",
+    "ipympl>=0.10.0",
+    "nbstripout>=0.9.1",
+    "poethepoet>=0.46.0",
+    "pytest>=9.0.3",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.16",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.poe.tasks]
+_format = "ruff format src models stratifiers"
+_auto_fix = "ruff check src models stratifiers --fix-only --show-fixes --exit-zero"
+_auto_fix_unsafe = "ruff check src models stratifiers --fix-only --show-fixes --exit-zero --unsafe-fixes"
+format = ["_auto_fix", "_format"]
+format_unsafe = ["_auto_fix_unsafe", "_format"]
+lint = { cmd = "ruff check src models stratifiers --fix", help = "Lint all files with ruff." }
+_lint_ci = "ruff check src models stratifiers --output-format=github"
+_check_format = "ruff format src models stratifiers --check"
+ci_check = { sequence = ["_check_format", "_lint_ci"], help = "Check all potential format and linting issues." }
+
+
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ARG", "PTH", "NPY", "RUF"]
+ignore = [
+    "ANN",    # do not require type annotations everywhere
+    "D",      # do not require docstrings everywhere
+    "N803",   # allow X, y as ML variable names
+    "N806",   # allow X_train, X_test, etc.
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
+    "C901",
+    "PLW2901",
+    "PTH123",
+    "PLC0415",
+    "E501",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "models", "stratifiers"]

@@ -1,93 +1,162 @@
-# Strat_master_thesis
+# strat
 
+This project is an experimental framework for stratification strategies on benchmark TSF datasets. It treats each time series as one independent sample, trains forecasting models fold by fold, and evaluates both forecasting accuracy and how balanced each split is compared with the full dataset.
 
+## What It Does
 
-## Getting started
+- Loads `.tsf` benchmark datasets from `data/` using `configs/datasets.yaml`.
+- Builds fixed-length or padded/masked forecasting windows.
+- Splits series with random, feature-based, embedding-based, distributional, or
+  centroid-based strategies.
+- Trains one model per fold.
+- Saves forecast metrics and split-quality metrics under `results/`.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Project Layout
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
+```text
+strat/
+|-- configs/
+|   `-- datasets.yaml        # Dataset paths, horizons, context lengths
+|-- models/                  # LSTM, DLinear, PatchTST, TimesNet-inspired model
+|-- src/
+|   |-- data.py              # TSF loading and window creation
+|   |-- metrics.py           # Forecast and split metrics
+|   `-- train.py             # Main experiment runner
+|-- stratifiers/             # Splitter implementations
+|-- tables.py                # Export result summary tables
+|-- pyproject.toml
+|-- requirements.txt
+`-- uv.lock
 ```
-cd existing_repo
-git remote add origin https://gitlab.rrze.fau.de/gi60wedo/strat_master_thesis.git
-git branch -M main
-git push -uf origin main
+
+## Setup
+
+Install `uv`, then create the project environment:
+
+```bash
+cd strat
+uv sync --dev
 ```
 
-## Integrate with your tools
+If you prefer the usual `pip install` workflow, create a virtual environment
+and install the requirements file instead:
 
-* [Set up project integrations](https://gitlab.rrze.fau.de/gi60wedo/strat_master_thesis/-/settings/integrations)
+```bash
+cd Strat_master_thesis
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-## Collaborate with your team
+```markdown
+Development commands can be run through `uv run ...`, so Poe does not need to be installed globally.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+Run commands either through `uv run ...` or from the activated `.venv`.
 
-## Test and Deploy
+## Data
 
-Use the built-in continuous integration in GitLab.
+Datasets are configured in `configs/datasets.yaml`. The current dataset keys are:
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+- `car_parts`
+- `hospital`
+- `kaggle_web_traffic`
+- `m3_monthly`
+- `m3_quarterly`
+- `m3_yearly`
+- `m4_monthly`
+- `m4_quarterly`
+- `m4_yearly`
+- `nn5_daily`
 
-***
+Each entry points to a `.tsf` file inside `data/`, plus its forecast horizon,
+frequency, context length, and masking setting. Put the TSF files at the paths
+listed in the config before running experiments.
 
-# Editing this README
+## Run An Experiment
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Basic command:
 
-## Suggestions for a good README
+```bash
+uv run python src/train.py \
+  --dataset m4_yearly \
+  --model lstm \
+  --split random \
+  --epochs 50 \
+  --batch-size 32 \
+  --lr 0.001 \
+  --n-splits 5
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Available models:
 
-## Name
-Choose a self-explaining name for your project.
+- `lstm`
+- `dlinear`
+- `patchtst`
+- `timesnet`
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Available split strategies from the training CLI:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+- `random`
+- `feature`
+- `embedding`
+- `distribution`
+- `embedding_centroid`
+- `feature_centroid`
+- `feature_finch`
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Useful options:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- `--config configs/datasets.yaml`: dataset config path
+- `--seed 42`: random seed
+- `--no-normalize`: train/evaluate without per-series normalization
+- `--results-dir results`: output root directory
+- `--plot-split`: save a UMAP plot of fold assignments when splitter features
+  are available
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Example with split visualization:
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+uv run python src/train.py \
+  --dataset nn5_daily \
+  --model timesnet \
+  --split feature_finch \
+  --epochs 100 \
+  --plot-split
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+## Outputs
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Each run writes to:
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```text
+results/<dataset>/<model>/<split>/
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+The main files are:
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+- `metrics.csv`: per-fold forecast metrics: MAE, RMSE, sMAPE
+- `summary.json`: mean and standard deviation of forecast metrics
+- `split_metrics.csv`: per-fold split-quality metrics, when available
+- `split_summary.json`: aggregate split-quality metrics, when available
+- `split_umap.png`: optional UMAP visualization from `--plot-split`
 
-## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## Development
+
+Format and lint:
+
+```bash
+uv run poe format
+uv run poe lint
+uv run poe ci_check
+```
+
+The project uses Ruff and Python `>=3.10,<4.0`.
+
+## Notes
+
+- TSF rows with missing values are skipped during loading.
+- For datasets with `context_length: max` or `use_mask: true`, inputs are
+  left-padded and include a second mask channel.
+- Normalization is per series using the input window mean and standard
+  deviation; predictions are inverse-normalized before metrics are calculated.

@@ -1,0 +1,82 @@
+# Time Series Datasets Configuration
+# Each dataset specifies its TSF file path, frequency, forecast horizon, context length, and masking mode.
+
+car_parts:
+  path: data/car_parts_dataset_without_missing_values.tsf
+  frequency: monthly
+  horizon: 12
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+hospital:
+  path: data/hospital_dataset.tsf
+  frequency: monthly
+  horizon: 12
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+kaggle_web_traffic:
+  path: data/kaggle_web_traffic_dataset_without_missing_values.tsf
+  frequency: daily
+  horizon: 14
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+m3_monthly:
+  path: data/m3_monthly_dataset.tsf
+  frequency: monthly
+  horizon: 18
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+m3_quarterly:
+  path: data/m3_quarterly_dataset.tsf
+  frequency: quarterly
+  horizon: 8
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+m3_yearly:
+  path: data/m3_yearly_dataset.tsf
+  frequency: yearly
+  horizon: 6
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+m4_monthly:
+  path: data/m4_monthly_dataset.tsf
+  frequency: monthly
+  horizon: 48
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+m4_quarterly:
+  path: data/m4_quarterly_dataset.tsf
+  frequency: quarterly
+  horizon: 8
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+m4_yearly:
+  path: data/m4_yearly_dataset.tsf
+  frequency: yearly
+  horizon: 6
+  context_length: max
+  use_mask: true
+  target_column: series_value
+
+nn5_daily:
+  path: data/nn5_daily_dataset_without_missing_values.tsf
+  frequency: daily
+  horizon: 56
+  context_length: 735
+  use_mask: false
+  target_column: series_value
