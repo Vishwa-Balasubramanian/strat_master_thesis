@@ -1,11 +1,6 @@
 # strat
 
-Forecasting experiment code for comparing time-series cross-validation and
-stratification strategies across benchmark TSF datasets.
-
-The project trains forecasting models fold by fold, evaluates forecast quality,
-and records how balanced each split is with respect to the full dataset. It is
-set up for local runs as well as SLURM array jobs.
+This project is an experimental framework for stratification strategies on benchmark TSF datasets. It treats each time series as one independent sample, trains forecasting models fold by fold, and evaluates both forecasting accuracy and how balanced each split is compared with the full dataset.
 
 ## What It Does
 
@@ -47,7 +42,7 @@ If you prefer the usual `pip install` workflow, create a virtual environment
 and install the requirements file instead:
 
 ```bash
-cd strat
+cd Strat_master_thesis
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
