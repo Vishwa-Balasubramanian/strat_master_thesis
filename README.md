@@ -85,6 +85,7 @@ uv run python src/train.py \
   --batch-size 32 \
   --lr 0.001 \
   --n-splits 5
+  --plot-split
 ```
 
 Available models:
