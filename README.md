@@ -1,121 +1,167 @@
 # strat
 
-stratification
+Forecasting experiment code for comparing time-series cross-validation and
+stratification strategies across benchmark TSF datasets.
 
+The project trains forecasting models fold by fold, evaluates forecast quality,
+and records how balanced each split is with respect to the full dataset. It is
+set up for local runs as well as SLURM array jobs.
 
-## Project structure
+## What It Does
 
-```
-strat
-│   README.md
-├── strat  # The core library folder. All project-wide helper and algorithms go here
-|
-├── experiments  # The main folder for all experiements. Each experiment has its own subfolder
-|   ├── experiment_1  # A single experiment (can be created with `poe experiment experiment_name`)
-|   |   ├── notebooks  # All narrative notebooks belonging to the experiment.
-|   |   ├── scripts  # Python scripts for this experiment
-|   |   ├── helper  # A Python module with experiment specific helper functions
-|   |
-|   ├── experiment_2
-|       ├── ...
-|
-├── tests  # Unit tests for the `strat` library
-|
-├── data  # The main data folder. This is ignored in the `.gitignore` by default.
-|
-|   pyproject.toml  # The required python dependencies for the project
-|   uv.lock  # The frozen python dependencies to reproduce exact results
-|
-```
+- Loads `.tsf` benchmark datasets from `data/` using `configs/datasets.yaml`.
+- Builds fixed-length or padded/masked forecasting windows.
+- Splits series with random, feature-based, embedding-based, distributional, or
+  centroid-based strategies.
+- Trains one model per fold.
+- Saves forecast metrics and split-quality metrics under `results/`.
 
-## Usage
+## Project Layout
 
-This project was created using the mad-cookiecutter ds-base template.
-
-To work with the project, you need to install:
-
-- [uv](https://docs.astral.sh/uv/getting-started/installation/)
-
-Afterwards run use uv to install [poethepoet](`https://poethepoet.natn.io`):
-
-```
-uv tool install poethepoet
+```text
+strat/
+|-- configs/
+|   `-- datasets.yaml        # Dataset paths, horizons, context lengths
+|-- models/                  # LSTM, DLinear, PatchTST, TimesNet-inspired model
+|-- src/
+|   |-- data.py              # TSF loading and window creation
+|   |-- metrics.py           # Forecast and split metrics
+|   `-- train.py             # Main experiment runner
+|-- stratifiers/             # Splitter implementations
+|-- tables.py                # Export result summary tables
+|-- pyproject.toml
+|-- requirements.txt
+`-- uv.lock
 ```
 
-Then you can install the project dependencies using:
+## Setup
 
-```
-uv sync
-```
+Install `uv`, then create the project environment:
 
-And create a new experiment using:
-
-```
-poe experiment experiment_name
+```bash
+cd strat
+uv sync --dev
 ```
 
+If you prefer the usual `pip install` workflow, create a virtual environment
+and install the requirements file instead:
 
-### Dependency management
-
-All dependencies are manged using `uv`.
-uv will automatically create a new venv for the project, when you run `uv sync`.
-Check out the [documentation](https://docs.astral.sh/uv/) on how to add and remove dependencies.
-
-
-### Jupyter Notebooks
-
-To use jupyter notebooks with the project you need to add a jupyter kernel pointing to the venv of the project.
-This can be done by running:
-
-```
-poe conf_jupyter
+```bash
+cd strat
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-Afterwards a new kernel called `strat` should be available in the jupyter lab / jupyter notebook interface.
-Use that kernel for all notebooks related to this project.
+```markdown
+Development commands can be run through `uv run ...`, so Poe does not need to be installed globally.
 
+Run commands either through `uv run ...` or from the activated `.venv`.
 
-You should also enable nbstripout, so that only clean versions of your notebooks get committed to git
+## Data
 
-```
-poe conf_nbstripout
-```
+Datasets are configured in `configs/datasets.yaml`. The current dataset keys are:
 
+- `car_parts`
+- `hospital`
+- `kaggle_web_traffic`
+- `m3_monthly`
+- `m3_quarterly`
+- `m3_yearly`
+- `m4_monthly`
+- `m4_quarterly`
+- `m4_yearly`
+- `nn5_daily`
 
-All jupyter notebooks should go into the `notebooks` subfolder of the respective experiment.
-To make best use of the folder structure, the parent folder of each notebook should be added to the import path.
-This can be done by adding the following lines to your first notebook cell:
+Each entry points to a `.tsf` file inside `data/`, plus its forecast horizon,
+frequency, context length, and masking setting. Put the TSF files at the paths
+listed in the config before running experiments.
 
-```python
-# Optional: Auto reloads the helper and the main strat module
-%load_ext autoreload
-%autoreload 2
+## Run An Experiment
 
-from strat import conf_rel_path
-conf_rel_path()
-```
+Basic command:
 
-This allows to then import the helper and the script module belonging to a specific experiment as follows:
-
-```
-import helper
-# or
-from helper import ...
-```
-
-### Format and Linting
-
-To ensure consistent code structure, this project uses ruff to automatically check (and fix) the code format.
-
-```
-poe format  # runs ruff format and ruff lint with the autofix flag
-poe lint # runs ruff without autofix (will show issues that can not automatically be fixed)
+```bash
+uv run python src/train.py \
+  --dataset m4_yearly \
+  --model lstm \
+  --split random \
+  --epochs 50 \
+  --batch-size 32 \
+  --lr 0.001 \
+  --n-splits 5
 ```
 
-If you want to check if all code follows the code guidelines, run `poe ci_check`.
-This can be useful in the CI context
+Available models:
+
+- `lstm`
+- `dlinear`
+- `patchtst`
+- `timesnet`
+
+Available split strategies from the training CLI:
+
+- `random`
+- `feature`
+- `embedding`
+- `distribution`
+- `embedding_centroid`
+- `feature_centroid`
+- `feature_finch`
+
+Useful options:
+
+- `--config configs/datasets.yaml`: dataset config path
+- `--seed 42`: random seed
+- `--no-normalize`: train/evaluate without per-series normalization
+- `--results-dir results`: output root directory
+- `--plot-split`: save a UMAP plot of fold assignments when splitter features
+  are available
+
+Example with split visualization:
+
+```bash
+uv run python src/train.py \
+  --dataset nn5_daily \
+  --model timesnet \
+  --split feature_finch \
+  --epochs 100 \
+  --plot-split
+```
+
+## Outputs
+
+Each run writes to:
+
+```text
+results/<dataset>/<model>/<split>/
+```
+
+The main files are:
+
+- `metrics.csv`: per-fold forecast metrics: MAE, RMSE, sMAPE
+- `summary.json`: mean and standard deviation of forecast metrics
+- `split_metrics.csv`: per-fold split-quality metrics, when available
+- `split_summary.json`: aggregate split-quality metrics, when available
+- `split_umap.png`: optional UMAP visualization from `--plot-split`
 
 
-### Tests
+## Development
 
-All tests are located in the `tests` folder and can be executed by using `poe test`.
+Format and lint:
+
+```bash
+uv run poe format
+uv run poe lint
+uv run poe ci_check
+```
+
+The project uses Ruff and Python `>=3.10,<4.0`.
+
+## Notes
+
+- TSF rows with missing values are skipped during loading.
+- For datasets with `context_length: max` or `use_mask: true`, inputs are
+  left-padded and include a second mask channel.
+- Normalization is per series using the input window mean and standard
+  deviation; predictions are inverse-normalized before metrics are calculated.

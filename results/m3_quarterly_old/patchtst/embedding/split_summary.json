@@ -1,0 +1,8 @@
+{
+    "mean_feature_zdiff_mean": 0.03828059509396553,
+    "mean_feature_zdiff_std": 0.005024201236665249,
+    "mmd_to_full_mean": 0.0022999763023108244,
+    "mmd_to_full_std": 0.00036615339922718704,
+    "fold_size_mean": 151.1999969482422,
+    "fold_size_std": 0.4000000059604645
+}

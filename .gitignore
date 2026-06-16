@@ -244,3 +244,32 @@ data
 
 # debug folder
 _debug
+
+# =========================
+# Project-specific ignores
+# =========================
+
+# Dataset folders and raw data files
+data/
+datasets/
+*.tsf
+*.npy
+*.npz
+
+
+# SLURM files
+slurm_logs/
+slurm_jobs/
+*.out
+*.err
+slurm-*.out
+
+# Ruff cache
+.ruff_cache/
+
+# Temporary files
+tmp/
+temp/
+*.bak
+*.backup
+*.old

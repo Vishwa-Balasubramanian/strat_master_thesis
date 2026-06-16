@@ -1,37 +1,28 @@
 [project]
 name = "strat"
-version = "0.1.0" # Don't modify this line, it is managed by "uv version"
+version = "0.1.0"
 description = "stratification"
 authors = [
     {name = "vishwa", email = "vishwa.balasubramanian@fau.de"},
 ]
 requires-python = ">=3.10,<4.0"
-dependencies = []
+dependencies = [
+    "numpy==2.2.6",
+    "pandas==2.3.3",
+    "scikit-learn==1.7.2",
+    "scipy==1.15.3",
+    "torch==2.12.0",
+    "matplotlib==3.10.9",
+    "umap-learn==0.5.12",
+    "pycatch22==0.4.5",
+    "finch-clust==0.2.3",
+    "PyYAML==6.0.3",
+    "tqdm==4.68.2",
+    "tabulate==0.10.0",
+]
 
-
-
-
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.poe.tasks]
-_format = "ruff format src"
-_auto_fix = "ruff check src --fix-only --show-fixes --exit-zero"
-_auto_fix_unsafe = "ruff check src --fix-only --show-fixes --exit-zero --unsafe-fixes"
-format = ["_auto_fix", "_format"]
-format_unsafe = ["_auto_fix_unsafe", "_format"]
-lint = { cmd = "ruff check src --fix", help = "Lint all files with ruff." }
-_lint_ci = "ruff check src --output-format=github"
-_check_format = "ruff format src --check"
-ci_check = { sequence = ["_check_format", "_lint_ci"], help = "Check all potential format and linting issues." }
-test = { cmd = "pytest --cov=strat --cov-report=term-missing --cov-report=xml", help = "Run Pytest with coverage." }
-version = { script = "_tasks:task_update_version()" }
-conf_jupyter = { cmd = "python -m ipykernel install --user --name strat", help = "Add a new jupyter kernel for the project." }
-conf_nbstripout = { cmd = "nbstripout --install", help = "Enable the nbstripout pre commit hook."}
-
-remove_jupyter = { cmd = "jupyter kernelspec uninstall strat", help = "Remove the project specific jupyter kernel."}
-experiment = { script = "_tasks:task_new_experiment()", help = "Create the boilerplate for a new experiment in the experiment subfolder."}
+[tool.uv]
+package = false
 
 [dependency-groups]
 dev = [
@@ -44,3 +35,43 @@ dev = [
     "ruff>=0.15.16",
 ]
 
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.poe.tasks]
+_format = "ruff format src models stratifiers"
+_auto_fix = "ruff check src models stratifiers --fix-only --show-fixes --exit-zero"
+_auto_fix_unsafe = "ruff check src models stratifiers --fix-only --show-fixes --exit-zero --unsafe-fixes"
+format = ["_auto_fix", "_format"]
+format_unsafe = ["_auto_fix_unsafe", "_format"]
+lint = { cmd = "ruff check src models stratifiers --fix", help = "Lint all files with ruff." }
+_lint_ci = "ruff check src models stratifiers --output-format=github"
+_check_format = "ruff format src models stratifiers --check"
+ci_check = { sequence = ["_check_format", "_lint_ci"], help = "Check all potential format and linting issues." }
+
+
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ARG", "PTH", "NPY", "RUF"]
+ignore = [
+    "ANN",    # do not require type annotations everywhere
+    "D",      # do not require docstrings everywhere
+    "N803",   # allow X, y as ML variable names
+    "N806",   # allow X_train, X_test, etc.
+    "PLR0911",
+    "PLR0912",
+    "PLR0915",
+    "C901",
+    "PLW2901",
+    "PTH123",
+    "PLC0415",
+    "E501",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "models", "stratifiers"]
